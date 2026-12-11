@@ -356,13 +356,13 @@ void AP_Baro_SPL06::_update_pressure(int32_t press_raw)
     float press_temp_comp = 0;
 
     switch(type) {
+	case Type::SPA06:
+		// SPA06-003: 4th-order branch gives ~100x error on real chips
+		// (verified on HAKRC board); fall back to SPL06 formula as
+		// Betaflight/INAV treat SPA06-003 as SPL06-compatible
 	case Type::SPL06:
 		pressure_cal = (float)_c00 + press_raw_sc * ((float)_c10 + press_raw_sc * ((float)_c20 + press_raw_sc * _c30));
 		press_temp_comp = _temp_raw * ((float)_c01 + press_raw_sc * ((float)_c11 + press_raw_sc * _c21));
-		break;
-	case Type::SPA06:
-		pressure_cal = (float)_c00 + press_raw_sc * ((float)_c10 + press_raw_sc * ((float)_c20 + press_raw_sc * ((float)_c30 + press_raw_sc * _c40)));
-        press_temp_comp = _temp_raw * ((float)_c01 + press_raw_sc * ((float)_c11 + press_raw_sc * ((float)_c21 + press_raw_sc * _c31)));
 		break;
 	default:
 		break;
