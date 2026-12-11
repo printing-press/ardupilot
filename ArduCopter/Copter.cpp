@@ -787,6 +787,29 @@ void Copter::one_hz_loop()
             gcs().send_text(MAV_SEVERITY_INFO, "I2CSCAN bus%u: %s",
                             (unsigned)bus, i2cscan_addrs[bus][0] ? i2cscan_addrs[bus] : "no answer");
         }
+        // deep dump of the found device: bus3 0x76
+        AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(3, 0x76);
+        if (dev != nullptr) {
+            dev->set_retries(1);
+            if (dev->get_semaphore()->take(50)) {
+                uint8_t buf[40] {};
+                const bool ok = dev->read_registers(0x00, buf, sizeof(buf));
+                dev->get_semaphore()->give();
+                delete dev;
+                if (ok) {
+                    for (uint8_t base = 0; base < 40; base += 10) {
+                        char line[64];
+                        uint8_t n = hal.util->snprintf(line, sizeof(line), "REG76 %02X:", base);
+                        for (uint8_t i = base; i < base + 10 && i < 40; i++) {
+                            n += hal.util->snprintf(&line[n], sizeof(line) - n, " %02X", buf[i]);
+                        }
+                        gcs().send_text(MAV_SEVERITY_INFO, "%s", line);
+                    }
+                } else {
+                    gcs().send_text(MAV_SEVERITY_INFO, "REG76: read failed");
+                }
+            }
+        }
     }
 
 #if HAL_LOGGING_ENABLED
