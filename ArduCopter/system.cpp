@@ -34,6 +34,32 @@ void Copter::init_ardupilot()
 
     barometer.init();
 
+    // FH712S debug: full I2C address scan on every bus, report via GCS
+    for (uint8_t bus = 0; bus < 4; bus++) {
+        char addrs[96] = {};
+        uint8_t n = 0;
+        for (uint8_t addr = 0x08; addr < 0x78; addr++) {
+            AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(bus, addr);
+            if (dev == nullptr) {
+                continue;
+            }
+            dev->set_retries(0);
+            if (!dev->get_semaphore()->take(50)) {
+                delete dev;
+                continue;
+            }
+            uint8_t b;
+            const bool ok = dev->transfer(nullptr, 0, &b, 1); // address-only probe
+            dev->get_semaphore()->give();
+            delete dev;
+            if (ok) {
+                n += hal.util->snprintf(&addrs[n], sizeof(addrs) - n, "%02X ", addr);
+            }
+        }
+        gcs().send_text(MAV_SEVERITY_INFO, "I2CSCAN bus%u: %s",
+                        (unsigned)bus, addrs[0] ? addrs : "no answer");
+    }
+
 #if OSD_ENABLED
     osd.init();
 #endif
