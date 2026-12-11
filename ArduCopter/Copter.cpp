@@ -789,7 +789,7 @@ void Copter::one_hz_loop()
         }
         // deep dump of the found device: bus3 0x76
         for (uint8_t pass = 0; pass < 2; pass++) {
-            AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(3, 0x76);
+            AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(2, 0x76);
             if (dev == nullptr) {
                 break;
             }
