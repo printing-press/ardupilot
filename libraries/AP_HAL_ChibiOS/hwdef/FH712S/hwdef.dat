@@ -225,6 +225,8 @@ define HAL_DEFAULT_INS_FAST_SAMPLE 1
 # MS5607/MS5637/FBM320/DPS280/LPS25H on ALL buses at BOTH addresses;
 # explicit lines below add DPS310 and ICP family which lack auto entries
 define AP_BARO_PROBE_EXTERNAL_I2C_BUSES 1
+# allow boot without baro (onboard SPA06 dead) - altitude from GPS until external BMP280
+define HAL_BARO_ALLOW_INIT_NO_BARO 1
 BARO DPS310 I2C:0:0x76
 BARO DPS310 I2C:0:0x77
 BARO DPS310 I2C:1:0x76
