@@ -1,0 +1,45 @@
+name: Build FH712S probe firmware
+
+on:
+  push:
+    branches: [ fh712s-probe ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout (with submodules)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 1
+
+      - name: Install arm toolchain
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y --no-install-recommends gcc-arm-none-eabi binutils-arm-none-eabi libnewlib-arm-none-eabi libstdc++-arm-none-eabi-newlib
+          arm-none-eabi-gcc --version | head -1
+
+      - name: Install python deps
+        run: |
+          python3 -m pip install --upgrade pip
+          python3 -m pip install future "empy==3.3.4" pymavlink ptyprocess
+
+      - name: Configure
+        run: |
+          python3 ./waf configure --board FH712S
+
+      - name: Build copter
+        run: |
+          python3 ./waf copter
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: fh712s-firmware
+          path: |
+            build/FH712S/arducopter.apj
+            build/FH712S/arducopter.elf
+            build/FH712S/arducopter.bin
+          if-no-files-found: error
