@@ -245,7 +245,7 @@ BARO BMP388 SPI:baro_pe3
 BARO DPS310 SPI:baro_pd11
 BARO BMP388 SPI:baro_pd11
 
-define HAL_OS_FATFS_IO 1
+# FATFS disabled for probe build 4 (no SDMMC pins)
 define HAL_OTG2_PROTOCOL SerialProtocol_SLCAN
 define HAL_FRAME_TYPE_DEFAULT 12
 
