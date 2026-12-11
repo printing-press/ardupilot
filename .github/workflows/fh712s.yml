@@ -39,7 +39,5 @@ jobs:
         with:
           name: fh712s-firmware
           path: |
-            build/FH712S/arducopter.apj
-            build/FH712S/arducopter.elf
-            build/FH712S/arducopter.bin
+            build/FH712S/bin/*
           if-no-files-found: error
