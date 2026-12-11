@@ -376,7 +376,7 @@ void AP_Baro_SPL06::_update_pressure(int32_t press_raw)
 
     WITH_SEMAPHORE(_sem);
 
-#if HAL_GCS_CLASS_ENABLED
+#if defined(HAL_GCS_CLASS_ENABLED) && HAL_GCS_CLASS_ENABLED
     {
         static uint16_t dbg_counter;
         if (++dbg_counter >= 250) { // ~5s at 50Hz
