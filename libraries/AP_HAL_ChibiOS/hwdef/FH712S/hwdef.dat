@@ -78,7 +78,7 @@ PE14 SPI4_MOSI SPI4
 
 # THREE I2C buses (probe build)
 # bus 0 = I2C1 (PB6/PB7), bus 1 = I2C2 (PB10/PB11), bus 2 = I2C4 (PD12/PD13)
-I2C_ORDER I2C1 I2C3 I2C2 I2C4
+I2C_ORDER I2C1 I2C2 I2C4
 
 # I2C1 back on PB6/PB7 (probe build 4)
 PB6 I2C1_SCL I2C1 PULLUP
@@ -92,9 +92,6 @@ PB11 I2C2_SDA I2C2 PULLUP
 PD12 I2C4_SCL I2C4 PULLUP
 PD13 I2C4_SDA I2C4 PULLUP
 
-# I2C3 (probe build 4)
-PA8 I2C3_SCL I2C3 PULLUP
-PC9 I2C3_SDA I2C3 PULLUP
 
 # ADC
 PC3 BATT_VOLTAGE_SENS ADC1 SCALE(1)
@@ -172,13 +169,20 @@ PE6 TIM15_CH2 TIM15 PWM(8) GPIO(57)
 # freed PD12-PD15 for I2C4
 # freed PD12-PD15 for I2C4
 
-# PA8 freed for I2C3 probe
+#LED (restored)
+PA8 TIM1_CH1 TIM1 PWM(13) GPIO(62) # for WS2812 LED
 
 # Beeper
 PD7   BUZZER OUTPUT GPIO(84) LOW
 define HAL_BUZZER_PIN 84
 
-# microSD removed for probe build 4 (PC9 freed for I2C3)
+# microSD support (restored)
+PC8 SDMMC1_D0 SDMMC1
+PC9 SDMMC1_D1 SDMMC1
+PC10 SDMMC1_D2 SDMMC1
+PC11 SDMMC1_D3 SDMMC1
+PC12 SDMMC1_CK SDMMC1
+PD2 SDMMC1_CMD SDMMC1
 
 # GPIOs 
 PE15 VTX_PWR OUTPUT LOW GPIO(85)
@@ -221,6 +225,8 @@ define HAL_DEFAULT_INS_FAST_SAMPLE 1
 # MS5607/MS5637/FBM320/DPS280/LPS25H on ALL buses at BOTH addresses;
 # explicit lines below add DPS310 and ICP family which lack auto entries
 define AP_BARO_PROBE_EXTERNAL_I2C_BUSES 1
+# HAKRC onboard SPA06-003: I2C4 (PD12/PD13) @ 0x76, ID=0x11 - VERIFIED by register dump
+BARO SPL06 I2C:2:0x76
 # allow boot without baro (onboard SPA06 dead) - altitude from GPS until external BMP280
 define HAL_BARO_ALLOW_INIT_NO_BARO 1
 BARO DPS310 I2C:0:0x76
@@ -245,7 +251,7 @@ BARO BMP388 SPI:baro_pe3
 BARO DPS310 SPI:baro_pd11
 BARO BMP388 SPI:baro_pd11
 
-# FATFS disabled for probe build 4 (no SDMMC pins)
+define HAL_OS_FATFS_IO 1
 define HAL_OTG2_PROTOCOL SerialProtocol_SLCAN
 define HAL_FRAME_TYPE_DEFAULT 12
 
