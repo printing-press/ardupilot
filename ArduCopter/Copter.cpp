@@ -775,9 +775,20 @@ uint32_t Copter::ap_value() const
     return ret;
 }
 
+// FH712S: periodic re-send of I2C scan results
+extern char i2cscan_addrs[4][96];
+
 // one_hz_loop - runs at 1Hz
 void Copter::one_hz_loop()
 {
+    static uint8_t i2cscan_counter;
+    if ((++i2cscan_counter % 5) == 0) {
+        for (uint8_t bus = 0; bus < 4; bus++) {
+            gcs().send_text(MAV_SEVERITY_INFO, "I2CSCAN bus%u: %s",
+                            (unsigned)bus, i2cscan_addrs[bus][0] ? i2cscan_addrs[bus] : "no answer");
+        }
+    }
+
 #if HAL_LOGGING_ENABLED
     if (should_log(MASK_LOG_ANY)) {
         Log_Write_Data(LogDataID::AP_STATE, ap_value());
