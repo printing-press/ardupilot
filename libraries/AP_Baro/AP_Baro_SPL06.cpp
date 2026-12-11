@@ -376,6 +376,17 @@ void AP_Baro_SPL06::_update_pressure(int32_t press_raw)
 
     WITH_SEMAPHORE(_sem);
 
+#if HAL_GCS_CLASS_ENABLED
+    {
+        static uint16_t dbg_counter;
+        if (++dbg_counter >= 250) { // ~5s at 50Hz
+            dbg_counter = 0;
+            GCS_SEND_TEXT(MAV_SEVERITY_INFO, "SPA06dbg c00=%ld c10=%ld c01=%ld praw=%ld pcomp=%.0f",
+                          (long)_c00, (long)_c10, (long)_c01, (long)press_raw, (double)press_comp);
+        }
+    }
+#endif
+
     _pressure_sum += press_comp;
     _pressure_count++;
 }
