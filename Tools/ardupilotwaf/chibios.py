@@ -708,9 +708,11 @@ def configure(cfg):
     env.SERIAL_PORT = srcpath('/dev/serial/by-id/*_STLink*')
 
     # relative paths to pass to make, relative to directory that make is run from
-    env.CH_ROOT_REL = os.path.relpath(env.CH_ROOT, env.BUILDROOT)
-    env.AP_HAL_REL = os.path.relpath(env.AP_HAL_ROOT, env.BUILDROOT)
-    env.BUILDDIR_REL = os.path.relpath(env.BUILDDIR, env.BUILDROOT)
+    # use forward slashes: the rules run through a POSIX sh, which eats
+    # backslashes as escape characters (native Windows builds)
+    env.CH_ROOT_REL = os.path.relpath(env.CH_ROOT, env.BUILDROOT).replace(os.sep, '/')
+    env.AP_HAL_REL = os.path.relpath(env.AP_HAL_ROOT, env.BUILDROOT).replace(os.sep, '/')
+    env.BUILDDIR_REL = os.path.relpath(env.BUILDDIR, env.BUILDROOT).replace(os.sep, '/')
 
     mk_custom = srcpath('libraries/AP_HAL_ChibiOS/hwdef/%s/chibios_board.mk' % env.BOARD)
     mk_common = srcpath('libraries/AP_HAL_ChibiOS/hwdef/common/chibios_board.mk')
