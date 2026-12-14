@@ -164,6 +164,11 @@ def configure(cfg):
         cfg.find_program('%s-ar' % cfg.env.TOOLCHAIN, var='AR', quiet=True)
     cfg.load('compiler_cxx compiler_c gccdeps')
 
+    if sys.platform == "win32":
+        # Waf's win32 modifiers add this PE/COFF host flag, which the
+        # arm-none-eabi GNU ld does not understand (native Windows builds)
+        cfg.env.LINKFLAGS = [f for f in cfg.env.LINKFLAGS if f != '-Wl,--enable-auto-import']
+
     if sys.platform.startswith("cygwin"):
         cfg.find_program('nm', var='NM')
     else:

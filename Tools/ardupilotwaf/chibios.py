@@ -521,7 +521,8 @@ class build_normalized_bins(Task.Task):
 class build_intel_hex(Task.Task):
     '''build an intel hex file for upload with DFU'''
     color='CYAN'
-    run_str='${TOOLS_SCRIPTS}/make_intel_hex.py ${SRC} ${FLASH_RESERVE_START_KB}'
+    # ${PYTHON} prefix: native Windows can't exec a .py via shebang
+    run_str='${PYTHON} ${TOOLS_SCRIPTS}/make_intel_hex.py ${SRC} ${FLASH_RESERVE_START_KB}'
     def keyword(self):
         return "Generating"
     def __str__(self):
