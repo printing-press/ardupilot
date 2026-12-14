@@ -351,9 +351,10 @@ def _compiler_include_dirs(program, abi_flags, language):
 
 
 def _without_toolchain_libc(includes):
+    # normalize separators so the filter also works on Windows (backslashes)
     return [path for path in includes
-            if not (path.endswith('/arm-none-eabi/include') or
-                    path.endswith('/arm-none-eabi/usr/include'))]
+            if not (path.replace('\\', '/').endswith('/arm-none-eabi/include') or
+                    path.replace('\\', '/').endswith('/arm-none-eabi/usr/include'))]
 
 
 def _gcc_include_dirs(compiler, abi_flags):
