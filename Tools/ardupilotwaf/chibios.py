@@ -859,13 +859,15 @@ def build(bld):
     # runs pass again and both write include_dirs, so a variable only one of
     # them has changes that file after waf has hashed it; ENABLE_CRASHDUMP,
     # which adds AP_HAL to the include path, did exactly that
-    make_vars = "BUILDDIR='${BUILDDIR_REL}' BUILDROOT='${BUILDROOT}' CHIBIOS='${CH_ROOT_REL}' AP_HAL=${AP_HAL_REL} ${CHIBIOS_BUILD_FLAGS} ${HAL_MAX_STACK_FRAME_SIZE}"
+    make_vars = "BUILDDIR='${BUILDDIR_REL}' BUILDROOT='%s' CHIBIOS='${CH_ROOT_REL}' AP_HAL=${AP_HAL_REL} ${CHIBIOS_BUILD_FLAGS} ${HAL_MAX_STACK_FRAME_SIZE}" % (bld.env.BUILDROOT.replace(os.sep, '/'),)
     if bld.env.ENABLE_CRASHDUMP:
         make_vars += " ENABLE_CRASHDUMP=yes"
 
     bld(
         # create the file modules/ChibiOS/include_dirs
-        rule="%s '${MAKE}' pass -f '${BOARD_MK}'" % make_vars,
+        # forward slashes in -f: MAKEFILE_LIST flows into a $(shell $(MAKE)
+        # ...) dry-run in chibios_common.mk, and sh eats backslashes
+        rule="%s '${MAKE}' pass -f '%s'" % (make_vars, bld.env.BOARD_MK.replace(os.sep, '/')),
         group='dynamic_sources',
         target=bld.bldnode.find_or_declare('modules/ChibiOS/include_dirs')
     )
@@ -896,7 +898,7 @@ def build(bld):
         ch_targets += [bld.bldnode.find_or_declare('modules/ChibiOS/obj/CrashCatcher_armv7m_asm.o')]
     ch_task = bld(
         # build libch.a from ChibiOS sources and hwdef.h
-        rule="%s '${MAKE}' -j%u lib -f '${BOARD_MK}'" % (make_vars, bld.options.jobs),
+        rule="%s '${MAKE}' -j%u lib -f '%s'" % (make_vars, bld.options.jobs, bld.env.BOARD_MK.replace(os.sep, '/')),
         group='dynamic_sources',
         source=common_src,
         target=ch_targets
