@@ -216,8 +216,11 @@ define HAL_COMPASS_AUTO_ROT_DEFAULT 2
 
 # two IMUs
 # H743-V1,       ICM42688, IIM42652
-IMU Invensensev3 SPI:icm42688 ROTATION_YAW_180
-IMU Invensensev3 SPI:iim42652 ROTATION_YAW_180
+# rotations verified empirically 2026-12-14 by two-pose gravity test (flat + nose-up):
+#   icm42688 chip X points board LEFT  -> YAW_90
+#   iim42652 chip X points board FRONT -> NONE
+IMU Invensensev3 SPI:icm42688 ROTATION_YAW_90
+IMU Invensensev3 SPI:iim42652 ROTATION_NONE
 define HAL_DEFAULT_INS_FAST_SAMPLE 1
 
 # ==== BARO PROBE GRID (custom FH712S build) ====

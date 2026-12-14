@@ -775,49 +775,9 @@ uint32_t Copter::ap_value() const
     return ret;
 }
 
-// FH712S: periodic re-send of I2C scan results
-extern char i2cscan_addrs[4][96];
-
 // one_hz_loop - runs at 1Hz
 void Copter::one_hz_loop()
 {
-    static uint8_t i2cscan_counter;
-    if ((++i2cscan_counter % 5) == 0) {
-        for (uint8_t bus = 0; bus < 4; bus++) {
-            gcs().send_text(MAV_SEVERITY_INFO, "I2CSCAN bus%u: %s",
-                            (unsigned)bus, i2cscan_addrs[bus][0] ? i2cscan_addrs[bus] : "no answer");
-        }
-        // deep dump of the found device: bus3 0x76
-        for (uint8_t pass = 0; pass < 2; pass++) {
-            AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(2, 0x76);
-            if (dev == nullptr) {
-                break;
-            }
-            dev->set_retries(1);
-            if (!dev->get_semaphore()->take(50)) {
-                delete dev;
-                break;
-            }
-            const uint8_t len = (pass == 0) ? 40 : 9;
-            uint8_t buf[40] {};
-            const bool ok = dev->read_registers(0x00, buf, len);
-            dev->get_semaphore()->give();
-            delete dev;
-            if (!ok) {
-                gcs().send_text(MAV_SEVERITY_INFO, "%s: read failed", pass == 0 ? "REG76" : "RAW76");
-                continue;
-            }
-            for (uint8_t base = 0; base < len; base += 10) {
-                char line[64];
-                uint8_t n = hal.util->snprintf(line, sizeof(line), "%s %02X:", pass == 0 ? "REG76" : "RAW76", base);
-                for (uint8_t i = base; i < base + 10 && i < len; i++) {
-                    n += hal.util->snprintf(&line[n], sizeof(line) - n, " %02X", buf[i]);
-                }
-                gcs().send_text(MAV_SEVERITY_INFO, "%s", line);
-            }
-        }
-    }
-
 #if HAL_LOGGING_ENABLED
     if (should_log(MASK_LOG_ANY)) {
         Log_Write_Data(LogDataID::AP_STATE, ap_value());

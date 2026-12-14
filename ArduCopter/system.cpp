@@ -13,9 +13,6 @@ static void failsafe_check_static()
     copter.failsafe_check();
 }
 
-// FH712S: I2C scan results storage
-char i2cscan_addrs[4][96];
-
 void Copter::init_ardupilot()
 {
     // init winch
@@ -36,30 +33,6 @@ void Copter::init_ardupilot()
 #endif
 
     barometer.init();
-
-    // FH712S debug: full I2C address scan on every bus, report via GCS
-    for (uint8_t bus = 0; bus < 4; bus++) {
-        i2cscan_addrs[bus][0] = 0;
-        uint8_t n = 0;
-        for (uint8_t addr = 0x08; addr < 0x78; addr++) {
-            AP_HAL::I2CDevice *dev = hal.i2c_mgr->get_device_ptr(bus, addr);
-            if (dev == nullptr) {
-                continue;
-            }
-            dev->set_retries(0);
-            if (!dev->get_semaphore()->take(50)) {
-                delete dev;
-                continue;
-            }
-            uint8_t b;
-            const bool ok = dev->transfer(nullptr, 0, &b, 1); // address-only probe
-            dev->get_semaphore()->give();
-            delete dev;
-            if (ok) {
-                n += hal.util->snprintf(&i2cscan_addrs[bus][n], sizeof(i2cscan_addrs[bus]) - n, "%02X ", addr);
-            }
-        }
-    }
 
 #if OSD_ENABLED
     osd.init();
